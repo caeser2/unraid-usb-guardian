@@ -94,8 +94,8 @@
     protected_pool: 'Pool devices cannot be ejected by USB Guardian.',
     composite_device: 'This composite USB device is not supported because ejecting it would remove non-storage interfaces.',
     composite: 'This composite USB device is not supported because ejecting it would remove non-storage interfaces.',
-    unsupported_ud_version: 'Install a USB Guardian-certified Unassigned Devices version, then check again.',
-    ud_version: 'Install a USB Guardian-certified Unassigned Devices version, then check again.',
+    unsupported_ud_version: 'Install a compatible official Unassigned Devices release, then check again.',
+    ud_version: 'Install a compatible official Unassigned Devices release, then check again.',
     smb_nfs_client: 'Disconnect SMB/NFS clients that are using this device, then check again.',
   };
 

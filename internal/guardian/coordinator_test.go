@@ -29,8 +29,8 @@ func TestAdapterResponseErrorPreservesStructuredState(t *testing.T) {
 }
 
 func TestUDInspectionReasonSeparatesCompatibilityAndState(t *testing.T) {
-	unsupported := &UDAdapterError{Action: "inspect", Supported: boolPointer(false), Version: "2099.01.01", Message: "not certified"}
-	if reason := udInspectionReason(unsupported); reason.Code != "unsupported_ud_version" || !strings.Contains(reason.Advice, "certified") {
+	unsupported := &UDAdapterError{Action: "inspect", Supported: boolPointer(false), Version: "2099.01.01", Message: "required capability missing"}
+	if reason := udInspectionReason(unsupported); reason.Code != "unsupported_ud_version" || !strings.Contains(reason.Advice, "compatible official") {
 		t.Fatalf("unsupported version was misclassified: %+v", reason)
 	}
 

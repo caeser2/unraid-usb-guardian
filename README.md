@@ -8,11 +8,11 @@ USB Guardian is a conservative safe-eject plugin for Unassigned Devices (UD). It
 
 ### Current status
 
-- Version: `2026.07.19b`
+- Version: `2026.09.18a`
 - Release naming: `YYYY.MM.DD` plus a lowercase sequence letter for additional releases on the same day
 - Minimum Unraid version: `7.2.4`
 - Architecture: x86_64
-- Validated UD versions: official releases `2025.08.07` and `2025.11.18`
+- Compatible UD versions: official release `2025.08.07` or newer, with runtime capability checks; source compatibility verified through `2026.09.15`
 - Not yet tested on a physical Unraid host; this beta must not be treated as a proven fix for the underlying `shfs/libfuse` defect
 
 The plugin only supports USB mass-storage devices that can be fully verified and that contain a single disk. Only one target mount may be active at a time. LUKS, ZFS, RAID/LVM members, multi-LUN enclosures, composite USB devices with non-storage interfaces, and devices whose identity or system state cannot be proven are blocked with a reason and a suggested action.
@@ -41,7 +41,7 @@ USB Guardian is enabled by default. Use **Settings > User Programs > USB Guardia
 
 1. Lock the target identity using an HMAC token, major/minor numbers, `diskseq`, USB topology, and USB identity. The web UI cannot submit an arbitrary `/dev/sdX` path.
 2. Reject the Unraid boot device, array disks, pool members, swap, holders, VM/Docker USB passthrough, active SMB/NFS clients, Preclear, and references from other mount namespaces.
-3. Ask the validated UD adapter to confirm that shares and scripts are not configured and Destructive Mode is off. Establish only a root-device operation barrier, then perform a normal `umount(2)`.
+3. Ask the compatible UD adapter to confirm that shares and scripts are not configured and Destructive Mode is off. Establish only a root-device operation barrier, then perform a normal `umount(2)`.
 4. Immediately verify that UD has observed the removed mount, then release the barrier. The adapter does not run UD scripts or modify share tables or mounted JSON.
 5. Rescan every process fd/cwd/root/map, mount namespace, loop device, swap entry, and block holder. Confirm that the complete `shfs` PID set, its distinct `fuse.shfs` connections, and directory I/O under `/mnt/user` remain healthy. This includes Unraid 7.3.2 hosts that run separate `/mnt/user0` and `/mnt/user` processes.
 6. Open the block device exclusively, call `fsync`, and make best-effort SCSI `SYNCHRONIZE CACHE` and `START STOP UNIT` requests.
@@ -62,7 +62,7 @@ The local Go, PHP, and Node.js toolchains live under `.tools/`, with caches unde
 Release files:
 
 - `dist/usb.guardian.plg`
-- `dist/usb.guardian-2026.07.19b-x86_64-1.txz`
+- `dist/usb.guardian-2026.09.18a-x86_64-1.txz`
 - `usb.guardian.plg` (stable entry point for Community Applications and the Plugins page)
 
 ### Install and uninstall
@@ -87,11 +87,11 @@ installplg https://raw.githubusercontent.com/xO-ox-ai/unraid-usb-guardian/main/u
 
 #### Offline installation
 
-Download the PLG and TXZ from the [v2026.07.19b release](https://github.com/xO-ox-ai/unraid-usb-guardian/releases/tag/v2026.07.19b). Without network access, place the TXZ in the plugin's private directory and the PLG in the root `/boot/config/plugins` directory:
+Download the PLG and TXZ from the [v2026.09.18a release](https://github.com/xO-ox-ai/unraid-usb-guardian/releases/tag/v2026.09.18a). Without network access, place the TXZ in the plugin's private directory and the PLG in the root `/boot/config/plugins` directory:
 
 ```bash
 mkdir -p /boot/config/plugins/usb.guardian
-cp usb.guardian-2026.07.19b-x86_64-1.txz /boot/config/plugins/usb.guardian/
+cp usb.guardian-2026.09.18a-x86_64-1.txz /boot/config/plugins/usb.guardian/
 cp usb.guardian.plg /boot/config/plugins/usb.guardian.plg
 installplg /boot/config/plugins/usb.guardian.plg
 ```
@@ -160,11 +160,11 @@ USB Guardian 是一个面向 Unassigned Devices（UD）的保守型安全弹出�
 
 ## 当前状态
 
-- 版本：`2026.07.19b`
+- 版本：`2026.09.18a`
 - 版本命名：`年.月.日` 加当天的小写发布序号字母；同一天再次发布时依次递增
 - 最低系统：Unraid `7.2.4`
 - 架构：x86_64
-- 已认证 UD：官方版 `2025.08.07`、`2025.11.18`
+- 兼容 UD：官方版 `2025.08.07` 及以上，并在运行时检查所需能力；已完成至 `2026.09.15` 的源码兼容性核对
 - 尚未在真实 Unraid 主机上验证，不能把此 Beta 视为已经证明修复了 `shfs/libfuse` 缺陷
 
 插件只支持可被完整验证的单磁盘 USB 大容量存储设备，而且同一时间只能有一个活动目标挂载。LUKS、ZFS、RAID/LVM 成员、多 LUN 外置盒、带非存储接口的复合 USB 设备，以及任何身份或系统状态无法确认的设备都会被阻止，并在界面中说明原因和建议。
@@ -195,7 +195,7 @@ USB Guardian 默认启用。可在 **设置 > 用户程序 > USB安全弹出 > �
 
 1. 用 HMAC 令牌、major/minor、`diskseq`、USB 拓扑和 USB 身份锁定目标，网页不能提交任意 `/dev/sdX`。
 2. 拒绝 Unraid 启动盘、阵列盘、池成员、swap、holder、VM/Docker USB 直通、活动 SMB/NFS 客户端、Preclear 和其他挂载命名空间引用。
-3. 让已认证的 UD 适配器确认共享/脚本均未配置、Destructive Mode 已关闭，只建立根设备操作屏障，再执行普通 `umount(2)`。
+3. 让兼容的 UD 适配器确认共享/脚本均未配置、Destructive Mode 已关闭，只建立根设备操作屏障，再执行普通 `umount(2)`。
 4. 普通卸载后立即确认 UD 已观察到目标挂载消失并释放屏障；适配器不运行 UD 脚本，也不改共享表或 mounted JSON。
 5. 重新扫描全部进程的 fd/cwd/root/map、挂载命名空间、loop、swap 和 block holder，并确认完整的 `shfs` PID 集合、各自独立的 `fuse.shfs` 连接和 `/mnt/user` 目录 I/O 正常。这包括分别运行 `/mnt/user0` 与 `/mnt/user` 进程的 Unraid 7.3.2 主机。
 6. 独占打开块设备，执行 `fsync`，并尽力发送 SCSI `SYNCHRONIZE CACHE` / `START STOP UNIT`。
@@ -216,7 +216,7 @@ USB Guardian 默认启用。可在 **设置 > 用户程序 > USB安全弹出 > �
 发布文件：
 
 - `dist/usb.guardian.plg`
-- `dist/usb.guardian-2026.07.19b-x86_64-1.txz`
+- `dist/usb.guardian-2026.09.18a-x86_64-1.txz`
 - `usb.guardian.plg`（供 Community Applications 和 Plugins 页面使用的稳定入口）
 
 ## 安装与卸载
@@ -241,11 +241,11 @@ installplg https://raw.githubusercontent.com/xO-ox-ai/unraid-usb-guardian/main/u
 
 ### 离线安装
 
-从 [v2026.07.19b Release](https://github.com/xO-ox-ai/unraid-usb-guardian/releases/tag/v2026.07.19b) 下载 PLG 和 TXZ。没有网络连接时，把 TXZ 放进插件私有目录，把 PLG 放到 `/boot/config/plugins` 根目录：
+从 [v2026.09.18a Release](https://github.com/xO-ox-ai/unraid-usb-guardian/releases/tag/v2026.09.18a) 下载 PLG 和 TXZ。没有网络连接时，把 TXZ 放进插件私有目录，把 PLG 放到 `/boot/config/plugins` 根目录：
 
 ```bash
 mkdir -p /boot/config/plugins/usb.guardian
-cp usb.guardian-2026.07.19b-x86_64-1.txz /boot/config/plugins/usb.guardian/
+cp usb.guardian-2026.09.18a-x86_64-1.txz /boot/config/plugins/usb.guardian/
 cp usb.guardian.plg /boot/config/plugins/usb.guardian.plg
 installplg /boot/config/plugins/usb.guardian.plg
 ```

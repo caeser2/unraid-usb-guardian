@@ -122,6 +122,6 @@
   "Array devices cannot be ejected by USB Guardian.": "Array devices cannot be ejected by USB Guardian.",
   "Pool devices cannot be ejected by USB Guardian.": "Pool devices cannot be ejected by USB Guardian.",
   "This composite USB device is not supported because ejecting it would remove non-storage interfaces.": "This composite USB device is not supported because ejecting it would remove non-storage interfaces.",
-  "Install a USB Guardian-certified Unassigned Devices version, then check again.": "Install a USB Guardian-certified Unassigned Devices version, then check again.",
+  "Install a compatible official Unassigned Devices release, then check again.": "Install a compatible official Unassigned Devices release, then check again.",
   "Disconnect SMB/NFS clients that are using this device, then check again.": "Disconnect SMB/NFS clients that are using this device, then check again."
 }

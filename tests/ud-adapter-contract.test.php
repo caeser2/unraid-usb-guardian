@@ -38,6 +38,45 @@ function assert_same(mixed $expected, mixed $actual, string $message): void
     }
 }
 
+foreach (['2025.08.07', '2025.11.18', '2026.09.15', '2027.01.01'] as $version) {
+    assert_same(
+        true,
+        adapter_ud_release_is_compatible(['edition' => 'official', 'version' => $version]),
+        'A compatible official UD release was rejected: '.$version,
+    );
+}
+foreach ([
+    ['edition' => 'official', 'version' => '2025.08.06'],
+    ['edition' => 'next', 'version' => '2026.09.15'],
+    ['edition' => 'official', 'version' => 'latest'],
+    ['edition' => '', 'version' => '2026.09.15'],
+] as $release) {
+    assert_same(false, adapter_ud_release_is_compatible($release), 'An incompatible UD release was accepted.');
+}
+if (str_contains($source, '$allowlist')) {
+    throw new RuntimeException('UD compatibility must be capability-gated instead of using an exact-version allowlist.');
+}
+
+function get_all_disks_info(): array
+{
+    return [];
+}
+
+function get_config(string $section, string $key): string
+{
+    return '';
+}
+
+define('UD_CONFIG_FILE', __FILE__);
+$cfg = ['Config' => []];
+$paths = ['unmounting' => '/var/state/unassigned.devices/unmounting_%s.state'];
+assert_same('', adapter_ud_runtime_capability_error(), 'The current UD runtime contract was rejected.');
+$paths['unmounting'] = '/changed/unmounting_%s.state';
+if (!str_contains(adapter_ud_runtime_capability_error(), 'operation-barrier')) {
+    throw new RuntimeException('A changed UD operation-barrier contract was not rejected.');
+}
+$paths['unmounting'] = '/var/state/unassigned.devices/unmounting_%s.state';
+
 $bootMountinfo = implode("\n", [
     '1 0 0:1 / / rw - rootfs rootfs rw',
     '36 1 8:1 / /boot rw - vfat /dev/sda1 rw',

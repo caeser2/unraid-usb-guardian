@@ -140,6 +140,11 @@ $plg = @"
 <PLUGIN name="&name;" author="&author;" version="&version;" pluginURL="&pluginURL;" support="&supportURL;" min="7.2.4" icon="eject">
   <CHANGES>
 ###$version
+- Restored compatibility with official Unassigned Devices 2026.09.15.
+- Replaced the exact UD release allowlist with a minimum-version gate and runtime API/operation-barrier capability checks.
+- Future official UD releases remain usable while the required safe-eject integration contract is present.
+
+###2026.07.19b
 - Fixed the Simplified Chinese Settings tile title by merging the plugin-local menu catalog before Unraid builds menu panels.
 
 ###2026.07.19a

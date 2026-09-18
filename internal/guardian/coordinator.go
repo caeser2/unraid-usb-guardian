@@ -98,9 +98,9 @@ func udInspectionReason(err error) Reason {
 		if adapterErr.IsUnsupported() {
 			return Reason{
 				Code:    "unsupported_ud_version",
-				Message: "the installed Unassigned Devices edition or version is not certified",
+				Message: "the installed Unassigned Devices integration is not compatible",
 				Detail:  adapterErr.Error(),
-				Advice:  "Install a USB Guardian-certified Unassigned Devices version, then refresh the device list.",
+				Advice:  "Install a compatible official Unassigned Devices release, then refresh the device list.",
 			}
 		}
 		if adapterErr.Supported != nil && *adapterErr.Supported {

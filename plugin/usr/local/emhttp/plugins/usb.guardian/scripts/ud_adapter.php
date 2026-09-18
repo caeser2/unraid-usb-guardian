@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 const ADAPTER_SCHEMA_VERSION = 1;
+const ADAPTER_MIN_UD_VERSION = '2025.08.07';
 const ADAPTER_UD_LIB = '/usr/local/emhttp/plugins/unassigned.devices/include/lib.php';
 const ADAPTER_RUN_DIR = '/run/usb-guardian';
 const ADAPTER_STATE_DIR = ADAPTER_RUN_DIR.'/ud-adapter';
@@ -289,11 +290,40 @@ function adapter_require_supported_ud(): array
     } catch (Throwable $error) {
         adapter_fail($error->getMessage(), [], false);
     }
-    $allowlist = ['official' => ['2025.08.07', '2025.11.18']];
-    if (!isset($allowlist[$ud['edition']]) || !in_array($ud['version'], $allowlist[$ud['edition']], true)) {
-        adapter_fail('The installed Unassigned Devices edition or version has not been certified for the narrow safe-eject barrier.', $ud, false);
+    if (!adapter_ud_release_is_compatible($ud)) {
+        adapter_fail(
+            'USB Guardian requires the official Unassigned Devices plugin version '.ADAPTER_MIN_UD_VERSION.' or newer.',
+            $ud,
+            false,
+        );
     }
     return $ud;
+}
+
+function adapter_ud_release_is_compatible(array $ud): bool
+{
+    $version = (string)($ud['version'] ?? '');
+    return ($ud['edition'] ?? '') === 'official'
+        && preg_match('/\A[0-9]{4}\.[0-9]{2}\.[0-9]{2}\z/', $version) === 1
+        && version_compare($version, ADAPTER_MIN_UD_VERSION, '>=');
+}
+
+function adapter_ud_runtime_capability_error(): string
+{
+    global $cfg, $paths;
+    foreach (['get_all_disks_info', 'get_config'] as $function) {
+        if (!function_exists($function)) {
+            return "Required read-only Unassigned Devices API is unavailable: {$function}";
+        }
+    }
+    if (!defined('UD_CONFIG_FILE') || !is_array($cfg ?? null)) {
+        return 'The Unassigned Devices runtime configuration API is unavailable.';
+    }
+    if (!is_array($paths ?? null)
+        || ($paths['unmounting'] ?? '') !== '/var/state/unassigned.devices/unmounting_%s.state') {
+        return 'The Unassigned Devices operation-barrier API is unavailable.';
+    }
+    return '';
 }
 
 function adapter_find_disk(string $kernelName): array
@@ -309,11 +339,11 @@ function adapter_refresh_ud_config_cache(): void
 {
     global $cfg, $ud_config;
     if (!defined('UD_CONFIG_FILE') || !is_file(UD_CONFIG_FILE) || is_link(UD_CONFIG_FILE)) {
-        throw new RuntimeException('The certified Unassigned Devices runtime configuration is unavailable or unsafe.');
+        throw new RuntimeException('The compatible Unassigned Devices runtime configuration is unavailable or unsafe.');
     }
     $parsed = @parse_ini_file(UD_CONFIG_FILE, true, INI_SCANNER_RAW);
     if (!is_array($parsed) || !is_array($cfg ?? null)) {
-        throw new RuntimeException('The certified Unassigned Devices runtime configuration cannot be refreshed.');
+        throw new RuntimeException('The compatible Unassigned Devices runtime configuration cannot be refreshed.');
     }
     $ud_config = array_replace_recursive($cfg, $parsed);
 }
@@ -783,7 +813,7 @@ function adapter_root_marker_path(string $kernelName, ?string $template = null):
         $template = is_array($paths ?? null) ? (string)($paths['unmounting'] ?? '') : '';
     }
     if ($template !== '/var/state/unassigned.devices/unmounting_%s.state') {
-        throw new RuntimeException('The certified UD unmounting-state path convention is unavailable.');
+        throw new RuntimeException('The compatible UD unmounting-state path convention is unavailable.');
     }
     if (preg_match('/\Asd[a-z]+\z/', $kernelName) !== 1) {
         throw new RuntimeException('Unsupported root marker device name.');
@@ -1006,7 +1036,7 @@ function adapter_assert_no_target_mutators(string $kernelName): void
 {
     $busy = adapter_rc_mutators();
     if ($busy) {
-        throw new RuntimeException('A certified rc.unassigned process is still in flight: '.implode(', ', array_slice($busy, 0, 6)));
+        throw new RuntimeException('A compatible rc.unassigned process is still in flight: '.implode(', ', array_slice($busy, 0, 6)));
     }
     $preclear = adapter_target_preclear_processes($kernelName);
     if ($preclear) {
@@ -1310,10 +1340,9 @@ try {
     } catch (Throwable $error) {
         adapter_fail('Unable to load the installed Unassigned Devices library: '.$error->getMessage(), $ud, false);
     }
-    foreach (['get_all_disks_info', 'get_config'] as $function) {
-        if (!function_exists($function)) {
-            adapter_fail("Required read-only Unassigned Devices API is unavailable: {$function}", $ud, false);
-        }
+    $capabilityError = adapter_ud_runtime_capability_error();
+    if ($capabilityError !== '') {
+        adapter_fail($capabilityError, $ud, false);
     }
     if ($action === 'inspect') {
         $identity = adapter_device_identity($kernelName);
@@ -1324,7 +1353,7 @@ try {
             'ok' => true,
             'supported' => true,
             'version' => $ud['version'],
-            'message' => 'Installed Unassigned Devices integration is supported in narrow read-only-metadata Beta mode.',
+            'message' => 'Installed Unassigned Devices integration provides the required narrow read-only metadata and operation-barrier capabilities.',
             'details' => [
                 'edition' => $ud['edition'],
                 'device' => $inspection['device'],
